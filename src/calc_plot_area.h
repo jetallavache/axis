@@ -5,11 +5,11 @@
 #include <gtk/gtk.h>
 
 #include "calc_formula.h"
-#include "comp_equation.h"
-#include "func_dataset_simple.h"
-#include "func_plot.h"
-#include "func_plot_enum.h"
-#include "func_scale_linear.h"
+#include "mp_multiset.h"
+#include "pg_dataset_simple.h"
+#include "pg_enum.h"
+#include "pg_plot.h"
+#include "pg_scale_linear.h"
 
 G_BEGIN_DECLS
 

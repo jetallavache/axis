@@ -15,7 +15,7 @@ int main() {
   double result;
   double *x, *y;
 
-  comp_shunting_yard(input, &result, 0);
+  mp_solve(input, &result, 0);
 
   printf("%lf\n", result);
 

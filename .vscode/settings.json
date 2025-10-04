@@ -1,5 +1,8 @@
 {
     "files.associations": {
-        "calc_window.h": "c"
+        "calc_window.h": "c",
+        "pg_scale_linear.h": "c",
+        "gi18n.h": "c",
+        "glib.h": "c"
     }
 }

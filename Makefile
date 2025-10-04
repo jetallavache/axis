@@ -1,6 +1,6 @@
-# Calc.
+# Axis.
 
-PROJECT_NAME = Calculator.app
+PROJECT_NAME = axis.bin
 
 # Creating directories for objects, tests, binary, coverage files.
 SRC_DIR = ./src
@@ -12,7 +12,7 @@ RESOURCES_DIR = ./resources
 REPORT_DIR = ./report
 GCOV_DIR = ./gcov
 ARCHIVE_DIR = ./$(PROJECT_NAME)
-INSTALL_DIR = ./build/Calculator-v1.0/
+INSTALL_DIR = ./build/axis-v1.0/
 
 # Standard linux commands.
 FLAGS_RM := -rm -rf
@@ -67,7 +67,7 @@ TESTS = $(TESTS_DIR)/000.include
 TESTS += $(wildcard $(TESTS_DIR)/*.check)
 
 # Script: create object files .o .d .gcov with gcov flags.
-GSOURCE = src/comp_equation.c src/comp_stack.c
+GSOURCE = src/mp_equation.c src/mp_stack.c
 GOBJECTS = $(addprefix $(GCOV_DIR)/, $(notdir $(GSOURCE:%.c=%.o)))
 
 # Targets.
@@ -108,6 +108,8 @@ test: $(TESTS_DIR)/tests.c
 	$(CC) -g -o $(TESTS_DIR)/tests_$(PROJECT_NAME) $(TESTS_DIR)/tests.c comp_equation.c comp_stack.c $(LIBM) $(FLAGS_LCHECK) $(GTKFLAGS) $(GTKLIBS)
 	$(TESTS_DIR)/tests_$(PROJECT_NAME)
 
+test_t:
+	
 main:
 	$(CC) $(CFLAGS) -g $(GSOURCE) $(TESTS_DIR)/main.c -o $(TESTS_DIR)/$@.bin $(LIBM) $(GTKFLAGS) $(GTKLIBS)
 
@@ -130,28 +132,6 @@ dist:
 	tar -cvzf $(PROJECT_NAME).tar $(ARCHIVE_DIR)
 	$(FLAGS_RM) $(ARCHIVE_DIR)
 
-style_fix:
-	cp linters/.clang-format $(SRC_DIR)
-	cp linters/.clang-format $(TESTS_DIR)
-	clang-format -i $(SRC_DIR)/*.c $(SRC_DIR)/*.h $(TESTS_DIR)/*.c
-	$(FLAGS_RM) $(SRC_DIR)/.clang-format $(TESTS_DIR)/.clang-format
-
-valgrind: main
-	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose $(TESTS_DIR)/main.bin
-
-leaks: main
-	leaks -atExit -- $(TESTS_DIR)/main.bin
-
-check:
-#   cppcheck -q --enable=all --inconclusive --platform=unix32 --std=c11 --template='{id} {file}:{line} {message}' --suppress=missingIncludeSystem $(SOURCE) *.h
-	@echo "----- cppcheck --------"	
-	cppcheck -q --enable=all --inconclusive --std=c11 --template='{id} {file}:{line} {message}' --suppress=missingIncludeSystem $(SOURCE) *.h
-	@echo "----- style check -----"
-	cp ../materials/linters/.clang-format $(SRC_DIR)/
-	clang-format -n --style=Google *.c *.h
-	rm .clang-format
-	@echo "----- check done ------"
-
 clean:
 	$(FLAGS_RM) $(SRC_DIR)/resources.c $(RESOURCES_DIR)/*.glade~ *.tar
 	$(FLAGS_RM) $(PROJECT_NAME)
@@ -162,5 +142,16 @@ clean:
 	$(FLAGS_RM) $(REPORT_DIR)
 
 rebuild: clean all
+
+style_fix:
+	clang-format -i --style="{BasedOnStyle: Google}" $(SRC_DIR)/*.c $(SRC_DIR)/*.h $(TESTS_DIR)/*.c
+cpplint: 
+	clang-format -n --style="{BasedOnStyle: Google}" --verbose $(SOURCE)
+cppcheck:
+	cppcheck --enable=all --force --suppress=missingIncludeSystem --language=c++ $(SOURCE)
+valgrind: main
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose $(TESTS_DIR)/main.bin
+leaks: main
+	leaks -atExit -- $(TESTS_DIR)/main.bin
 
 .PHONY: all clean
