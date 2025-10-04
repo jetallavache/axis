@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "comp_equation.h"
+#include "mp_equation.h"
 
 static void _get_ans_offsets(CalcFormula *formula, gint *start, gint *end);
 static void _clear_ans(CalcFormula *formula, gboolean remove_tag);
@@ -24,7 +24,7 @@ typedef struct {
 
 struct _CalcFormulaPrivate {
   GtkTextMark *ans_start, *ans_end;
-  gchar *status;
+  gchar *mperror;
   gchar *expression;
   ResultData result;
   gboolean is_result;
@@ -59,7 +59,7 @@ static void calc_formula_get_property(GObject *object, guint prop_id,
 
   switch (prop_id) {
     case PROP_STATUS:
-      g_value_set_string(value, self->priv->status);
+      g_value_set_string(value, self->priv->mperror);
       break;
     case PROP_FORMULA:
       text = calc_formula_get_formula(self);
@@ -90,7 +90,7 @@ static void calc_formula_class_init(CalcFormulaClass *klass) {
 
   g_object_class_install_property(
       object_class, PROP_STATUS,
-      g_param_spec_string("status", "status", "Formula status", "",
+      g_param_spec_string("mperror", "mperror", "Formula mperror", "",
                           G_PARAM_READWRITE));
   g_signal_new("display-changed", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
                0, NULL, NULL, NULL, G_TYPE_NONE, 0, NULL);
@@ -110,7 +110,7 @@ static void calc_formula_init(CalcFormula *formula) {
   formula->priv->is_result = true;
   formula->priv->x = 0;
 
-  formula->priv->status = g_strdup("");
+  formula->priv->mperror = g_strdup("");
   formula->priv->expression = g_strdup("");
 
   // formula->priv->result = NULL;
@@ -166,19 +166,19 @@ static void _get_ans_offsets(CalcFormula *formula, gint *start, gint *end) {
   *end = gtk_text_iter_get_offset(&iter);
 }
 
-void calc_formula_set_status(CalcFormula *formula, const gchar *status) {
+void calc_formula_set_status(CalcFormula *formula, const gchar *mperror) {
   g_return_if_fail(formula != NULL);
-  g_return_if_fail(status != NULL);
+  g_return_if_fail(mperror != NULL);
 
-  g_free(formula->priv->status);
-  formula->priv->status = g_strdup(status);
-  g_object_notify(G_OBJECT(formula), "status");
+  g_free(formula->priv->mperror);
+  formula->priv->mperror = g_strdup(mperror);
+  g_object_notify(G_OBJECT(formula), "mperror");
 }
 
-gchar *calc_formula_get_status(CalcFormula *formula) {
+gchar *calc_formula_get_mperror(CalcFormula *formula) {
   g_return_val_if_fail(formula != NULL, "");
 
-  return formula->priv->status;
+  return formula->priv->mperror;
 }
 
 gchar *calc_formula_get_formula(CalcFormula *formula) {
@@ -356,7 +356,7 @@ void calc_formula_clear(CalcFormula *formula) {
 
 void calc_formula_equal(CalcFormula *formula) {
   ResultData result;
-  gint status;
+  gint mperror;
   double number_r;
   gchar buffer[32];
 
@@ -368,15 +368,21 @@ void calc_formula_equal(CalcFormula *formula) {
 
   if (calc_formula_is_empty(formula)) return;
 
-  status = comp_shunting_yard(formula->priv->expression, &number_r,
-                              formula->priv->x);
+  mperror = mp_solve(formula->priv->expression, &number_r, formula->priv->x);
 
-  switch (status) {
-    case OK:
-      result.number_result = number_r;
-      result.text_result = g_ascii_formatd(buffer, 32, "%.14g", number_r);
-      result.error = NULL;
-      calc_formula_set_status(formula, "");
+  if (mperror == ERROR_NONE) {
+    result.number_result = number_r;
+    result.text_result = g_ascii_formatd(buffer, 32, "%.14g", number_r);
+    result.error = NULL;
+    calc_formula_set_status(formula, "");
+  } else {
+    result.error = g_strdup(_(mp_error_to_string(mperror)));
+  }
+
+  /*
+  switch (mperror) {
+    case ERROR_NONE:
+
       break;
     case ERROR_SYNTAX:
       result.error = g_strdup(_("Syntax error"));
@@ -405,6 +411,7 @@ void calc_formula_equal(CalcFormula *formula) {
     default:
       result.error = g_strdup(_("Unknown error"));
   }
+  */
 
   g_printf("[CalcFormula] Result: %s = %s (%s)\n", formula->priv->expression,
            result.text_result, result.error);

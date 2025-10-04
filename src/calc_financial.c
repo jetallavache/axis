@@ -2,10 +2,10 @@
 
 #include <glib/gi18n.h>
 
-void _clear_text_view(GtkTextView *widget);
-void _insert_text_view(GtkTextView *widget, gchar *text);
-static GtkWidget *_load_mode(CalcFinancial *financial, CalcFinancialMode mode);
-static void _load_financial(CalcFinancial *financial);
+void clear_text_view(GtkTextView *widget);
+void insert_text_view(GtkTextView *widget, gchar *text);
+static GtkWidget *load_mode(CalcFinancial *financial, CalcFinancialMode mode);
+static void load_financial(CalcFinancial *financial);
 
 #define UI_CREDIT_RESOURCE_PATH "/ui/ui_credit.glade"
 #define UI_DEPOSIT_RESOURCE_PATH "/ui/ui_deposit.glade"
@@ -103,10 +103,10 @@ static void calc_financial_init(CalcFinancial *financial) {
   gtk_box_set_spacing(GTK_BOX(financial), 6);
   gtk_orientable_set_orientation(GTK_ORIENTABLE(financial),
                                  GTK_ORIENTATION_VERTICAL);
-  g_signal_connect(G_OBJECT(financial), "show", G_CALLBACK(_load_financial),
+  g_signal_connect(G_OBJECT(financial), "show", G_CALLBACK(load_financial),
                    NULL);
 
-  financial->priv->deposit_types = comp_deposit_types_init();
+  financial->priv->deposit_types = deposit_types_init();
   financial->priv->type_payment = TYPE_ANNUITY;
 }
 
@@ -128,7 +128,7 @@ void calc_financial_set_mode(CalcFinancial *financial, CalcFinancialMode mode) {
   if (financial->priv->mode == mode) return;
 
   financial->priv->mode = mode;
-  _load_financial(financial);
+  load_financial(financial);
 
   g_object_notify(G_OBJECT(financial), "mode");
 }
@@ -146,7 +146,7 @@ void calc_financial_set_type_payment(CalcFinancial *financial,
   financial->priv->type_payment = type;
 }
 
-void _clear_text_view(GtkTextView *widget) {
+void clear_text_view(GtkTextView *widget) {
   GtkTextBuffer *text_buffer;
   GtkTextIter start, end;
   text_buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget));
@@ -157,7 +157,7 @@ void _clear_text_view(GtkTextView *widget) {
   }
 }
 
-void _insert_text_view(GtkTextView *widget, gchar *text) {
+void insert_text_view(GtkTextView *widget, gchar *text) {
   GtkTextBuffer *text_buffer;
   GtkTextIter start, end;
   PangoTabArray *tabs;
@@ -221,24 +221,24 @@ void credit_click(GtkWidget *widget, CalcFinancial *financial) {
   loan_te_n = calc_util_convert_str_to_number(gtk_entry_get_text(loan_te));
   cred_rate_n = calc_util_convert_str_to_number(gtk_entry_get_text(cred_rate));
 
-  total_payment = comp_credit_calculator(cr_sum_n, (int)loan_te_n, cred_rate_n,
-                                         type, &prop);
+  total_payment =
+      credit_calculator(cr_sum_n, (int)loan_te_n, cred_rate_n, type, &prop);
 
-  _clear_text_view(GTK_TEXT_VIEW(cred_output));
+  clear_text_view(GTK_TEXT_VIEW(cred_output));
 
   g_sprintf(str, "<b>  Total payment \n  (debt + interest)</b> \t%.2lf \n\n",
             total_payment);
-  _insert_text_view(GTK_TEXT_VIEW(cred_output), str);
+  insert_text_view(GTK_TEXT_VIEW(cred_output), str);
 
   g_sprintf(str, "<b>  Overpayment</b> \t%.2lf \n\n", prop.over_payment);
-  _insert_text_view(GTK_TEXT_VIEW(cred_output), str);
+  insert_text_view(GTK_TEXT_VIEW(cred_output), str);
 
   if (type == TYPE_ANNUITY)
     g_sprintf(str, "<b>  Monthly payment</b> \t%.2lf\n", prop.monthly_payment);
   else
     g_sprintf(str, "<b>  Monthly payment</b> \t%.2lf ... %.2lf\n",
               prop.payment_first, prop.payment_last);
-  _insert_text_view(GTK_TEXT_VIEW(cred_output), str);
+  insert_text_view(GTK_TEXT_VIEW(cred_output), str);
 }
 
 void toggled_click(GtkWidget *widget, CalcFinancial *financial);
@@ -352,7 +352,7 @@ void deposit_click(GtkWidget *widget, CalcFinancial *financial) {
   depos_amount_withd_n =
       calc_util_convert_str_to_number(gtk_entry_get_text(depos_amount_withd));
 
-  depos_data = comp_deposit_data_init();
+  depos_data = deposit_data_init();
 
   depos_data.deposit_amount = depos_amount_n;
   depos_data.deposit_term = depos_term_n;
@@ -361,28 +361,28 @@ void deposit_click(GtkWidget *widget, CalcFinancial *financial) {
   depos_data.amount_partial_deposits = depos_amount_dep_n;
   depos_data.amount_partial_withdrawals = depos_amount_withd_n;
 
-  result = comp_deposit_calculator(financial->priv->deposit_types, depos_data,
-                                   &depos_tax_amount);
+  result = deposit_calculator(financial->priv->deposit_types, depos_data,
+                              &depos_tax_amount);
 
-  _clear_text_view(GTK_TEXT_VIEW(depos_output));
+  clear_text_view(GTK_TEXT_VIEW(depos_output));
 
   g_sprintf(str, "<b>\n  Accrued interest:</b> \t%.2lf \n\n",
             result + depos_tax_amount);
-  _insert_text_view(GTK_TEXT_VIEW(depos_output), str);
+  insert_text_view(GTK_TEXT_VIEW(depos_output), str);
 
   g_sprintf(str, "<b>  Tax amount:</b> \t%.2lf \n\n", depos_tax_amount);
-  _insert_text_view(GTK_TEXT_VIEW(depos_output), str);
+  insert_text_view(GTK_TEXT_VIEW(depos_output), str);
 
   g_sprintf(str, "<b>  Income after taxes:</b> \t%.2lf \n\n", result);
-  _insert_text_view(GTK_TEXT_VIEW(depos_output), str);
+  insert_text_view(GTK_TEXT_VIEW(depos_output), str);
 
   g_sprintf(str,
             "<b>  Deposit amount by \n  the end of the term:</b> \t%.2lf\n",
             result + depos_data.deposit_amount);
-  _insert_text_view(GTK_TEXT_VIEW(depos_output), str);
+  insert_text_view(GTK_TEXT_VIEW(depos_output), str);
 }
 
-static GtkWidget *_load_mode(CalcFinancial *financial, CalcFinancialMode mode) {
+static GtkWidget *load_mode(CalcFinancial *financial, CalcFinancialMode mode) {
   GtkBuilder *builder, **builder_ptr;
   const gchar *path;
   static gchar *objects[] = {"grid_keys",       "character_code_dialog",
@@ -428,13 +428,13 @@ static GtkWidget *_load_mode(CalcFinancial *financial, CalcFinancialMode mode) {
   return *panel;
 }
 
-static void _load_financial(CalcFinancial *financial) {
+static void load_financial(CalcFinancial *financial) {
   GtkWidget *panel;
 
   if (!gtk_widget_get_visible(GTK_WIDGET(financial))) return;
 
   if (financial->priv->mode == CREDIT || financial->priv->mode == DEPOSIT) {
-    panel = _load_mode(financial, financial->priv->mode);
+    panel = load_mode(financial, financial->priv->mode);
 
     if (financial->priv->active_panel == panel) return;
 

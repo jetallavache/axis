@@ -10,8 +10,8 @@
 
 #include "calc_formula.h"
 #include "calc_utils.h"
-#include "comp_credit.h"
-#include "comp_deposit.h"
+#include "credit.h"
+#include "deposit.h"
 
 #define CALC_FINANCIAL(obj) \
   (G_TYPE_CHECK_INSTANCE_CAST((obj), calc_financial_get_type(), CalcFinancial))

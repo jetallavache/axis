@@ -1,0 +1,100 @@
+# Основные файлы сборки
+*.o
+*.a
+*.so
+*.dll
+*.lib
+*.exe
+*.out
+*.bin
+
+# Директории сборки
+build/
+dist/
+objs/
+cmake-build-*/
+Debug/
+Release/
+
+# Файлы конфигурации и зависимости
+CMakeCache.txt
+CMakeFiles/
+Makefile
+configure
+config.log
+config.status
+*.d
+*.pc
+
+# IDE и редакторы
+*.swp
+*.swo
+*.swn
+*.bak
+*.tmp
+*.orig
+*.rej
+*.patch
+*.diff
+
+# Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Xcode
+.build/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Eclipse
+*.project
+*.cproject
+*.settings/
+
+# CLion
+.clang-format
+.idea/
+*.iml
+
+# NetBeans
+nbproject/private/
+build-*/ 
+
+# Valgrind
+valgrind-out.*
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
+*.old
+
+# Специфичные для системные файлы
+*.lo
+*.la
+*.al
+*.ilk
+*.pdb
+*.exp
+*.ilk
+*.manifest
+
+# Утилиты и скрипты
+*.sh.swp
+*.bat.swp
+
+# Docker
+docker-compose.override.yml
+*.tar.gz
+
+# Тестирование
+test-results/
+coverage/
+
+# Среды разработки
+.env
+.local
+*.env
+*.local
