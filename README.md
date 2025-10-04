@@ -1,4 +1,4 @@
-# calculator-app
+# Axis
 
 ![interface](misc/img.png)
 
